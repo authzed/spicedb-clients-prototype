@@ -44,7 +44,7 @@ func TestTypedRelationshipsRoundTrip(t *testing.T) {
 }
 
 func TestTxnDefersFirstError(t *testing.T) {
-	txn := (&Txn{}).
+	txn := NewTxn().
 		Touch(Organization("").Admin(User("alice"))). // empty ID: deferred error
 		Touch(Organization("acme").Admin(User("bob")))
 	_, err := txn.Build()
@@ -62,7 +62,26 @@ func TestTxnDefersFirstError(t *testing.T) {
 	require.Equal(t, "[MUST_NOT_MATCH(organization:acme#admin@*), DELETE(organization:acme#member@user:alice), TOUCH(organization:acme#admin@user:alice)]", native.String())
 }
 
+func TestTxnDeletesReadRelationships(t *testing.T) {
+	t.Parallel()
+
+	native := rel.MustFromTuple("document:readme#viewer@user:alice")
+	txn := NewTxn().DeleteRelationship(native)
+	built, err := txn.Build()
+	require.NoError(t, err)
+	require.Equal(t, []rel.Update{{Operation: rel.UpdateOperationDelete, Relationship: native}}, built.Updates())
+
+	invalid := NewTxn().DeleteRelationship(rel.Relationship{}).DeleteRelationship(native)
+	_, err = invalid.Build()
+	require.ErrorIs(t, err, rel.ErrInvalidResource)
+	require.Zero(t, invalid.Len())
+}
+
 func TestTypedFilters(t *testing.T) {
+	for _, id := range []string{"first", "second"} {
+		require.True(t, InvitationInviterFilter().Matches(rel.MustFromTuple("invitation:"+id+"#inviter@user:alice")))
+	}
+	require.False(t, InvitationInviterFilter().Matches(rel.MustFromTuple("invitation:first#grant@user:alice")))
 	require.Equal(t, "organization:*#*@*", OrganizationFilter().String())
 	require.Equal(t, "organization:acme#*@*", Organization("acme").Filter().String())
 	require.Equal(t, "organization:acme#admin@*", Organization("acme").AdminFilter().String())

@@ -233,6 +233,9 @@ type Txn struct {
 	err error
 }
 
+// NewTxn returns an empty transaction for chaining relationship updates.
+func NewTxn() *Txn { return &Txn{} }
+
 func (t *Txn) add(r Deletable, apply func(*rel.Txn, rel.Relationship) error) *Txn {
 	if t.err != nil {
 		return t
@@ -253,6 +256,15 @@ func (t *Txn) Create(r TypedRelationship) *Txn { return t.add(r, (*rel.Txn).Crea
 
 // Delete removes the relationship identified by r, a TypedRelationship or a RelationshipKey.
 func (t *Txn) Delete(r Deletable) *Txn { return t.add(r, (*rel.Txn).Delete) }
+
+// DeleteRelationship deletes a native relationship, such as one read from SpiceDB.
+// A validation error is deferred to Build or WriteTxn.
+func (t *Txn) DeleteRelationship(r rel.Relationship) *Txn {
+	if t.err == nil {
+		t.err = t.txn.Delete(r)
+	}
+	return t
+}
 
 // MustMatch fails the write unless f matches at least one relationship.
 func (t *Txn) MustMatch(f rel.Filter) *Txn {
@@ -861,6 +873,11 @@ func (d TeamRef) MemberRelation() Permission {
 	return Permission{resourceType: "team", resourceID: d.id, permission: "member"}
 }
 
+// TeamMemberFilter matches the member relation across all team resources.
+func TeamMemberFilter() rel.Filter {
+	return TeamFilter().WithRelation("member")
+}
+
 // MemberFilter matches every member relationship on this team.
 func (d TeamRef) MemberFilter() rel.Filter {
 	return resourceFilter("team", d.id, "member")
@@ -1014,6 +1031,11 @@ func (d DocumentRef) ViewerRelation() Permission {
 	return Permission{resourceType: "document", resourceID: d.id, permission: "viewer"}
 }
 
+// DocumentViewerFilter matches the viewer relation across all document resources.
+func DocumentViewerFilter() rel.Filter {
+	return DocumentFilter().WithRelation("viewer")
+}
+
 // ViewerFilter matches every viewer relationship on this document.
 func (d DocumentRef) ViewerFilter() rel.Filter {
 	return resourceFilter("document", d.id, "viewer")
@@ -1037,6 +1059,11 @@ func (d DocumentRef) EditorRelation() Permission {
 	return Permission{resourceType: "document", resourceID: d.id, permission: "editor"}
 }
 
+// DocumentEditorFilter matches the editor relation across all document resources.
+func DocumentEditorFilter() rel.Filter {
+	return DocumentFilter().WithRelation("editor")
+}
+
 // EditorFilter matches every editor relationship on this document.
 func (d DocumentRef) EditorFilter() rel.Filter {
 	return resourceFilter("document", d.id, "editor")
@@ -1050,6 +1077,11 @@ func (d DocumentRef) Editor(subject DocumentEditorSubject) TypedRelationship {
 // OwnerRelation returns a Permission for checking the owner relation directly on this document.
 func (d DocumentRef) OwnerRelation() Permission {
 	return Permission{resourceType: "document", resourceID: d.id, permission: "owner"}
+}
+
+// DocumentOwnerFilter matches the owner relation across all document resources.
+func DocumentOwnerFilter() rel.Filter {
+	return DocumentFilter().WithRelation("owner")
 }
 
 // OwnerFilter matches every owner relationship on this document.
@@ -1201,6 +1233,11 @@ func (d OrganizationRef) AdminRelation() Permission {
 	return Permission{resourceType: "organization", resourceID: d.id, permission: "admin"}
 }
 
+// OrganizationAdminFilter matches the admin relation across all organization resources.
+func OrganizationAdminFilter() rel.Filter {
+	return OrganizationFilter().WithRelation("admin")
+}
+
 // AdminFilter matches every admin relationship on this organization.
 func (d OrganizationRef) AdminFilter() rel.Filter {
 	return resourceFilter("organization", d.id, "admin")
@@ -1214,6 +1251,11 @@ func (d OrganizationRef) Admin(subject OrganizationAdminSubject) TypedRelationsh
 // MemberRelation returns a Permission for checking the member relation directly on this organization.
 func (d OrganizationRef) MemberRelation() Permission {
 	return Permission{resourceType: "organization", resourceID: d.id, permission: "member"}
+}
+
+// OrganizationMemberFilter matches the member relation across all organization resources.
+func OrganizationMemberFilter() rel.Filter {
+	return OrganizationFilter().WithRelation("member")
 }
 
 // MemberFilter matches every member relationship on this organization.
@@ -1231,6 +1273,11 @@ func (d OrganizationRef) CreatorRelation() Permission {
 	return Permission{resourceType: "organization", resourceID: d.id, permission: "creator"}
 }
 
+// OrganizationCreatorFilter matches the creator relation across all organization resources.
+func OrganizationCreatorFilter() rel.Filter {
+	return OrganizationFilter().WithRelation("creator")
+}
+
 // CreatorFilter matches every creator relationship on this organization.
 func (d OrganizationRef) CreatorFilter() rel.Filter {
 	return resourceFilter("organization", d.id, "creator")
@@ -1244,6 +1291,11 @@ func (d OrganizationRef) Creator(subject OrganizationCreatorSubject) TypedRelati
 // GuestRelation returns a Permission for checking the guest relation directly on this organization.
 func (d OrganizationRef) GuestRelation() Permission {
 	return Permission{resourceType: "organization", resourceID: d.id, permission: "guest"}
+}
+
+// OrganizationGuestFilter matches the guest relation across all organization resources.
+func OrganizationGuestFilter() rel.Filter {
+	return OrganizationFilter().WithRelation("guest")
 }
 
 // GuestFilter matches every guest relationship on this organization.
@@ -1392,6 +1444,11 @@ func (d InvitationRef) OrgRelation() Permission {
 	return Permission{resourceType: "invitation", resourceID: d.id, permission: "org"}
 }
 
+// InvitationOrgFilter matches the org relation across all invitation resources.
+func InvitationOrgFilter() rel.Filter {
+	return InvitationFilter().WithRelation("org")
+}
+
 // OrgFilter matches every org relationship on this invitation.
 func (d InvitationRef) OrgFilter() rel.Filter {
 	return resourceFilter("invitation", d.id, "org")
@@ -1407,6 +1464,11 @@ func (d InvitationRef) GrantRelation() Permission {
 	return Permission{resourceType: "invitation", resourceID: d.id, permission: "grant"}
 }
 
+// InvitationGrantFilter matches the grant relation across all invitation resources.
+func InvitationGrantFilter() rel.Filter {
+	return InvitationFilter().WithRelation("grant")
+}
+
 // GrantFilter matches every grant relationship on this invitation.
 func (d InvitationRef) GrantFilter() rel.Filter {
 	return resourceFilter("invitation", d.id, "grant")
@@ -1420,6 +1482,11 @@ func (d InvitationRef) Grant(subject InvitationGrantSubject) TypedRelationship {
 // TimedGrantRelation returns a Permission for checking the timed_grant relation directly on this invitation.
 func (d InvitationRef) TimedGrantRelation() Permission {
 	return Permission{resourceType: "invitation", resourceID: d.id, permission: "timed_grant"}
+}
+
+// InvitationTimedGrantFilter matches the timed_grant relation across all invitation resources.
+func InvitationTimedGrantFilter() rel.Filter {
+	return InvitationFilter().WithRelation("timed_grant")
 }
 
 // TimedGrantFilter matches every timed_grant relationship on this invitation.
@@ -1443,6 +1510,11 @@ func (d InvitationRef) TimedGrantKey(subject InvitationTimedGrantKeySubject) Rel
 // InviterRelation returns a Permission for checking the inviter relation directly on this invitation.
 func (d InvitationRef) InviterRelation() Permission {
 	return Permission{resourceType: "invitation", resourceID: d.id, permission: "inviter"}
+}
+
+// InvitationInviterFilter matches the inviter relation across all invitation resources.
+func InvitationInviterFilter() rel.Filter {
+	return InvitationFilter().WithRelation("inviter")
 }
 
 // InviterFilter matches every inviter relationship on this invitation.

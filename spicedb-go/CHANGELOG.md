@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Go typed clients gain `NewTxn()`, native relationship deletes through
+  `Txn.DeleteRelationship(r)`, and relation filters across all resource IDs.
+  `clienttest.Store.RelationshipsMatching(f)` snapshots matching relationships
+  without recording a simulated read.
+
 - The Go prototype temporarily aliases the pinned authzed-go protobuf bindings
   so both clients can share a process. This pin requires Go 1.27.4.
 

@@ -233,6 +233,9 @@ type Txn struct {
 	err error
 }
 
+// NewTxn returns an empty transaction for chaining relationship updates.
+func NewTxn() *Txn { return &Txn{} }
+
 func (t *Txn) add(r Deletable, apply func(*rel.Txn, rel.Relationship) error) *Txn {
 	if t.err != nil {
 		return t
@@ -253,6 +256,15 @@ func (t *Txn) Create(r TypedRelationship) *Txn { return t.add(r, (*rel.Txn).Crea
 
 // Delete removes the relationship identified by r, a TypedRelationship or a RelationshipKey.
 func (t *Txn) Delete(r Deletable) *Txn { return t.add(r, (*rel.Txn).Delete) }
+
+// DeleteRelationship deletes a native relationship, such as one read from SpiceDB.
+// A validation error is deferred to Build or WriteTxn.
+func (t *Txn) DeleteRelationship(r rel.Relationship) *Txn {
+	if t.err == nil {
+		t.err = t.txn.Delete(r)
+	}
+	return t
+}
 
 // MustMatch fails the write unless f matches at least one relationship.
 func (t *Txn) MustMatch(f rel.Filter) *Txn {
@@ -612,6 +624,11 @@ func (d {{$def.PascalName}}Ref) {{$perm.PascalName}}() Permission {
 // {{$r.CheckMethod}} returns a Permission for checking the {{$r.Name}} relation directly on this {{$def.Name}}.
 func (d {{$def.PascalName}}Ref) {{$r.CheckMethod}}() Permission {
 	return Permission{resourceType: "{{$def.Name}}", resourceID: d.id, permission: "{{$r.Name}}"}
+}
+
+// {{$def.PascalName}}{{$r.FilterMethod}} matches the {{$r.Name}} relation across all {{$def.Name}} resources.
+func {{$def.PascalName}}{{$r.FilterMethod}}() rel.Filter {
+	return {{$def.PascalName}}Filter().WithRelation("{{$r.Name}}")
 }
 
 // {{$r.FilterMethod}} matches every {{$r.Name}} relationship on this {{$def.Name}}.

@@ -6,18 +6,17 @@ section lists a behavior change you will observe, followed by a before/after.
 
 ## Linking both during the migration
 
-`spicedb-go`'s protocol packages are the canonical Go binding for
-`authzed.api.*`. Two independently generated copies cannot be linked into one
-binary: the second registration panics with `proto: file
-"authzed/api/v1/core.proto" is already registered`. To use authzed-go and
-spicedb-go together, use an authzed-go release whose `proto/authzed/api/...`
-packages are aliases of `spicedb-go-proto` (produced by
-`proto-clients/spicedb-go-proto/cmd/authzed-go-bridge`). With the bridge,
-authzed-go and spicedb-go message types are the same Go types, so values pass
-between them without conversion.
+During the prototype, use the authzed-go version pinned by
+`spicedb-go-proto`. The prototype's Go protocol packages alias those
+bindings, so both libraries share the same message types and protobuf
+descriptors in one binary. This works with an ordinary authzed-go checkout
+or module download.
 
-Do not set `GOLANG_PROTOBUF_REGISTRATION_CONFLICT=warn`: the global registry
-would then resolve `authzed.api.v1.*` names to whichever copy registered first.
+At the first Go client release, the released proto module will own the Go
+bindings. Use the coordinated authzed-go release that aliases that module
+when linking both released clients. See the
+[Go proto design](../proto-clients/spicedb-go-proto/DESIGN.md#temporary-authzed-go-aliases)
+for the release switch.
 
 ## Constructors and transport security
 

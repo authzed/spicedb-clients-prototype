@@ -282,10 +282,12 @@ func TestStoreFaultInjection(t *testing.T) {
 func TestStoreRecordsCalls(t *testing.T) {
 	ctx := context.Background()
 	s := clienttest.NewStore()
-	for range s.ReadRelationships(ctx, client.ReadRelationshipsRequest{Filter: rel.MustNewFilter("doc"), Consistency: consistency.Full()},
+	for _, err := range s.ReadRelationships(ctx, client.ReadRelationshipsRequest{Filter: rel.MustNewFilter("doc"), Consistency: consistency.Full()},
 		client.WithReadRelationshipsCursor("2"), client.WithReadRelationshipsLimit(5)) {
+		require.NoError(t, err)
 	}
-	for range s.ReadRelationships(ctx, client.ReadRelationshipsRequest{Filter: rel.MustNewFilter("folder"), Consistency: consistency.Full()}) {
+	for _, err := range s.ReadRelationships(ctx, client.ReadRelationshipsRequest{Filter: rel.MustNewFilter("folder"), Consistency: consistency.Full()}) {
+		require.NoError(t, err)
 	}
 	reads := s.CallsOf(clienttest.OpReadRelationships)
 	require.Len(t, reads, 2)

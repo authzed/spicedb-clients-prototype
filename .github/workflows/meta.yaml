@@ -59,7 +59,7 @@ jobs:
       # which is its own change rather than a dependency bump.
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version-file: spicedb-go/go.mod
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
         with:
           enable-cache: true
@@ -93,6 +93,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
       - name: Install buf
         uses: bufbuild/buf-setup-action@a47c93e0b1648d5651a065437926377d060baa99 # v1
+        with:
+          github_token: ${{ github.token }}
       - name: Install mage
         timeout-minutes: 5
         run: go install github.com/magefile/mage@latest

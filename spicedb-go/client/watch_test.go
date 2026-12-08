@@ -92,7 +92,8 @@ func TestUpdates_NoOptionByDefaultRequestsNoUpdateKinds(t *testing.T) {
 	dialer := startWatchStubServer(t, stub)
 	c := newTestClient(t, dialer)
 
-	for range c.Updates(context.Background(), UpdatesRequest{ObjectTypes: nil}, WithUpdatesStart(consistency.NewZedToken(""))) {
+	for _, err := range c.Updates(context.Background(), UpdatesRequest{ObjectTypes: nil}, WithUpdatesStart(consistency.NewZedToken(""))) {
+		require.NoError(t, err)
 	}
 
 	require.NotNil(t, stub.lastRequest)
@@ -108,7 +109,8 @@ func TestUpdates_WithIncludeCheckpointsReachesTheWire(t *testing.T) {
 	dialer := startWatchStubServer(t, stub)
 	c := newTestClient(t, dialer)
 
-	for range c.Updates(context.Background(), UpdatesRequest{ObjectTypes: nil}, WithUpdatesStart(consistency.NewZedToken("")), WithUpdatesCheckpoints(CheckpointsIncluded)) {
+	for _, err := range c.Updates(context.Background(), UpdatesRequest{ObjectTypes: nil}, WithUpdatesStart(consistency.NewZedToken("")), WithUpdatesCheckpoints(CheckpointsIncluded)) {
+		require.NoError(t, err)
 	}
 
 	require.NotNil(t, stub.lastRequest)

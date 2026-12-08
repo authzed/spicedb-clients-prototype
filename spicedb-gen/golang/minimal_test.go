@@ -42,7 +42,7 @@ func TestMinimalSchemaHasNoEmptyConstructs(t *testing.T) {
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "permissions.gen.go"), []byte(out), 0o644))
 	for _, args := range [][]string{
 		{"vet", "./" + filepath.Base(dir)},
-		{"run", "honnef.co/go/tools/cmd/staticcheck@v0.7.0", "-checks", "all", "./" + filepath.Base(dir)},
+		{"run", "honnef.co/go/tools/cmd/staticcheck@v0.8.2", "-checks", "all", "./" + filepath.Base(dir)},
 	} {
 		cmd := exec.Command("go", args...)
 		cmd.Dir = "../testdata/go"

@@ -72,6 +72,10 @@ Each language's `DESIGN.md` specifies its native API and implementation details.
   - Each proto tier ships the bridge generator for its legacy library and a test
     that loads both in one process. Until a language's bridge exists, its README
     documents the conflict instead of implying coexistence.
+  - Until the first Go client release, the prototype aliases the pinned
+    authzed-go bindings. At release, flip the bridge so authzed-go aliases the
+    released client bindings. The [Go proto design](proto-clients/spicedb-go-proto/DESIGN.md#temporary-authzed-go-aliases)
+    documents the release steps.
 
 - **Evolve public APIs deliberately.**
   - Public APIs are append-only unless a breaking change is explicitly approved.

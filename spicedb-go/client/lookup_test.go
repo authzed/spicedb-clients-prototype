@@ -330,12 +330,14 @@ func TestLookupResources_WithDebugSetsRequestField(t *testing.T) {
 	dialer := startLookupStubServer(t, stub)
 	c := newTestClient(t, dialer)
 
-	for range c.LookupResources(context.Background(), LookupResourcesRequest{Consistency: consistency.MinLatency(), ResourceType: "document", Permission: "view", Subject: testSubject("user", "alice", "")}) {
+	for _, err := range c.LookupResources(context.Background(), LookupResourcesRequest{Consistency: consistency.MinLatency(), ResourceType: "document", Permission: "view", Subject: testSubject("user", "alice", "")}) {
+		require.NoError(t, err)
 	}
 	require.NotNil(t, stub.lastLookupResourcesRequest)
 	require.False(t, stub.lastLookupResourcesRequest.GetWithDebug())
 
-	for range c.LookupResources(context.Background(), LookupResourcesRequest{Consistency: consistency.MinLatency(), ResourceType: "document", Permission: "view", Subject: testSubject("user", "alice", "")}, WithLookupResourcesDebug(DebugEnabled)) {
+	for _, err := range c.LookupResources(context.Background(), LookupResourcesRequest{Consistency: consistency.MinLatency(), ResourceType: "document", Permission: "view", Subject: testSubject("user", "alice", "")}, WithLookupResourcesDebug(DebugEnabled)) {
+		require.NoError(t, err)
 	}
 	require.NotNil(t, stub.lastLookupResourcesRequest)
 	require.True(t, stub.lastLookupResourcesRequest.GetWithDebug())

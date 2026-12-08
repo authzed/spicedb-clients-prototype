@@ -40,11 +40,16 @@ func gitRun(args ...string) error {
 	})
 }
 
-// Gen regenerates the proto client: runs buf generate, then invokes Claude
+// Gen refreshes the prototype aliases against the pinned authzed-go bindings.
+func Gen() error {
+	return sh.RunV("go", "run", "./cmd/authzed-go-bridge", "-legacy-canonical")
+}
+
+// GenCanonical regenerates the standalone proto client: runs buf generate, then invokes Claude
 // to add boilerplate per DESIGN.md. If claude is not available (e.g. in
 // gen-nodiff CI), any buf generate changes are rolled back and Gen returns
 // nil so the working tree stays clean for the nodiff check.
-func Gen() error {
+func GenCanonical() error {
 	fmt.Println("==> Running buf generate...")
 	// BUF_TEMPLATE is set by the root Magefile's genProtoLangs when BUFTAG pins
 	// the upstream API to an exact BSR revision. Unset means generate from the

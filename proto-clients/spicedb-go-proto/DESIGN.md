@@ -5,15 +5,35 @@
 This is the Go proto client for SpiceDB. It wraps buf-generated gRPC stubs
 with minimal boilerplate for connection setup and authentication.
 
+## Temporary authzed-go aliases
+
+Until the first Go client release, authzed-go owns the protobuf descriptors.
+The prototype's `gen/authzed/api/v1` and `gen/authzed/api/materialize/v0`
+packages re-export aliases of the bindings from the authzed-go version pinned
+in `go.mod`. A process can link both clients and pass protobuf messages between
+them with one registration per descriptor. Use `mage gen` from this module to
+refresh the aliases. To pick up new API definitions, update the authzed-go pin
+first, then regenerate. Keep `mage genCanonical` for the release switch.
+
+Before the first Go client release, remove the temporary aliases and
+`-legacy-canonical` generation path, restore
+`gen/authzed/api/v1/00_handwritten_validation.go`, and make the Buf generation
+target the default `mage gen` again. Remove the direct authzed-go dependency
+from this module, remove the temporary Go pin exception in the root Magefile,
+and regenerate and test the standalone bindings. At the same
+time, update authzed-go to re-export this module's Go bindings using the
+default direction of `cmd/authzed-go-bridge`. Remove the temporary alias
+test and run the bridge test with both clients before switching consumers
+to the released modules.
+
 ## Generated Files
 
-Everything under `gen/` is produced by `buf generate` and MUST NOT be manually
-modified, with one exception listed below. These files are regenerated on
-every `mage gen`.
+After the release switch, `mage gen` runs `buf generate` to produce the files
+under `gen/`. Keep manual changes limited to the validation helper below.
 
-## Canonical binding
+## Canonical binding after release
 
-This module is the single Go binding for `authzed.api.v1` and
+After the release switch, this module is the single Go binding for `authzed.api.v1` and
 `authzed.api.materialize.v0` (root DESIGN.md, "Be the single copy of the
 protocol bindings in any process"). It must never depend on authzed-go's
 generated packages, and it must generate everything authzed-go generates on

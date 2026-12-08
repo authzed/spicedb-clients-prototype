@@ -215,6 +215,7 @@ func resolvedSubject(s client.ResolvedSubject) *v1.ResolvedSubject {
 // sends, so the message matches the server's wire response.
 func LookupSubjectToProto(s client.LookupSubject) *v1.LookupSubjectsResponse {
 	subject := resolvedSubject(s.Subject)
+	//nolint:staticcheck // SpiceDB also sends these deprecated fields for wire compatibility.
 	p := &v1.LookupSubjectsResponse{
 		LookedUpAt:        conv.ZedToken(s.LookedUpAt),
 		Subject:           subject,

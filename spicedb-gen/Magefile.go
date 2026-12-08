@@ -726,7 +726,7 @@ func GoTypeErrors() error {
 }
 
 // staticcheckVersion pins the staticcheck release used on generated Go.
-const staticcheckVersion = "honnef.co/go/tools/cmd/staticcheck@v0.7.0"
+const staticcheckVersion = "honnef.co/go/tools/cmd/staticcheck@v0.8.2"
 
 // verifyGoStrict holds the generated Go (full and names-only) to the strictest
 // standard checks: go vet, then staticcheck with every check enabled

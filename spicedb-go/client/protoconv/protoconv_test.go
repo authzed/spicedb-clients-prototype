@@ -59,6 +59,7 @@ var (
 		}},
 	}}
 	// As SpiceDB sends it: the deprecated top-level fields mirror Subject.
+	//nolint:staticcheck // SpiceDB also sends these deprecated fields for wire compatibility.
 	lookupSubjectsResponse = &v1.LookupSubjectsResponse{
 		LookedUpAt:      &v1.ZedToken{Token: "rev3"},
 		Subject:         &v1.ResolvedSubject{SubjectObjectId: "*", Permissionship: v1.LookupPermissionship_LOOKUP_PERMISSIONSHIP_HAS_PERMISSION},

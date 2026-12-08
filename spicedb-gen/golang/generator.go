@@ -651,6 +651,7 @@ func buildTemplateData(s *schema.Schema, rn renamer) (TemplateData, error) {
 			}
 			n.claim(refType, rd.CheckMethod, "check accessor for relation "+rel.Name)
 			n.claim(refType, rd.FilterMethod, "filter for relation "+rel.Name)
+			n.claim("", pascal+rd.FilterMethod, "filter for relation "+def.Name+"#"+rel.Name)
 			dd.Relations = append(dd.Relations, rd)
 			dd.RelationNames = append(dd.RelationNames, NameData{Name: rel.Name, PascalName: rp})
 		}
@@ -698,7 +699,7 @@ func buildTemplateData(s *schema.Schema, rn renamer) (TemplateData, error) {
 
 	// Identifiers the static part of the template declares.
 	for _, fixed := range []string{"Subject", "Permission", "PermissionRef", "TypedRelationship", "RelationshipKey",
-		"Deletable", "TypedClient", "NewTypedClient", "Txn", "TypedCheck", "ChecksFor", "Check", "CheckBulk",
+		"Deletable", "TypedClient", "NewTypedClient", "Txn", "NewTxn", "TypedCheck", "ChecksFor", "Check", "CheckBulk",
 		"LookupResources", "LookupSubjects", "FromRelationship", "ErrRelationship", "WithSubject", "WithSubjectAnyRelation",
 		"ErrNotInSchema", "ErrSubjectNotAllowed", "schemaError", "SchemaText", "Definitions", "DefinitionNames", "Definition",
 		"DefinitionByName", "PermissionRefByName", "LookupResourcesByName", "definitionsByName",

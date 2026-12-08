@@ -343,6 +343,24 @@ func (s *Store) Relationships() []rel.Relationship {
 	return append([]rel.Relationship(nil), s.rels...)
 }
 
+// RelationshipsMatching returns a snapshot of the matching relationships in
+// insertion order. Invalid filters yield no matches. The snapshot does not
+// record a ReadRelationships call or invoke fault hooks.
+func (s *Store) RelationshipsMatching(f rel.Filter) []rel.Relationship {
+	if f.Validate() != nil {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var matched []rel.Relationship
+	for _, r := range s.rels {
+		if f.Matches(r) {
+			matched = append(matched, r)
+		}
+	}
+	return matched
+}
+
 // SetCheckResult registers the result checks and lookups resolve to for the
 // given resource, permission and subject. It takes precedence over the
 // resolver and the stored relationships. A result whose permissionship is

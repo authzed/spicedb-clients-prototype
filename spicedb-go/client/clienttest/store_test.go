@@ -279,6 +279,26 @@ func TestStoreFaultInjection(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestRelationshipsMatchingReturnsSnapshot(t *testing.T) {
+	t.Parallel()
+
+	s := clienttest.NewStore()
+	first := rel.MustFromTuple("document:first#viewer@user:alice")
+	second := rel.MustFromTuple("document:second#viewer@user:bob")
+	require.NoError(t, write(t, s, func(tx *rel.Txn) error {
+		require.NoError(t, tx.Touch(first))
+		return tx.Touch(second)
+	}))
+
+	filter := rel.MustNewFilter("document").WithRelation("viewer").WithSubjectType("user").WithSubjectID("alice")
+	got := s.RelationshipsMatching(filter)
+	require.Equal(t, []rel.Relationship{first}, got)
+	got[0] = second
+	require.Equal(t, []rel.Relationship{first}, s.RelationshipsMatching(filter))
+	require.Empty(t, s.RelationshipsMatching(filter.WithResourceID("missing")))
+	require.Empty(t, s.CallsOf(clienttest.OpReadRelationships))
+}
+
 func TestStoreRecordsCalls(t *testing.T) {
 	ctx := context.Background()
 	s := clienttest.NewStore()

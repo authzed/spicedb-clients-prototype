@@ -195,6 +195,7 @@ and options forwarding rather than just generated text fragments.
   implementation, including `clienttest.Store`.
 - On `DRef`: permission `p` → `P() Permission`; relation `r` → writer
   `R(subject)`, key `RKey(subject)`, check `RRelation()`, filter `RFilter()`.
+  The package-level `DRFilter()` matches that relation across all resource IDs.
   A userset `d#r` on a relation gets the accessor `R()` and the writer moves to
   `ForR`. A userset `d#p` on a permission gets the accessor `PSubject()`, so
   `P()` stays the permission accessor.
@@ -215,8 +216,9 @@ and options forwarding rather than just generated text fragments.
   A bare `--<lang>.<option>` flag means `=true`.
 - `RKey(subject)` is generated only for relations admitting a caveated or
   expiring subject; elsewhere the writer's `TypedRelationship` already
-  identifies the tuple. The typed `Txn` exposes `Updates()`, `Preconditions()`
-  and `Err()`. `WithSubject` always pins the subject relation (direct for a
+  identifies the tuple. `NewTxn()` starts a typed transaction for chaining.
+  `DeleteRelationship(r)` deletes a native relationship read from SpiceDB.
+  The typed `Txn` exposes `Updates()`, `Preconditions()` and `Err()`. `WithSubject` always pins the subject relation (direct for a
   subject without one); `WithSubjectAnyRelation` does not.
 - Negative type fixtures mark each forbidden line `// should not compile`. The
   Magefile compiles with `-gcflags=-e` and requires an error on every marked line.

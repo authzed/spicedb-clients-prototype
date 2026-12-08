@@ -1,6 +1,6 @@
 module github.com/authzed/spicedb-clients/spicedb-go/magefiles
 
-go 1.26.6
+go 1.27.4
 
 require (
 	github.com/authzed/spicedb-clients v0.0.0

@@ -342,7 +342,12 @@ func genProtoLangs(langs []string) error {
 		dir := protoClientDirFor(l)
 		fmt.Printf("\n==> Generating proto client: %s\n", dir)
 
-		env, cleanup, err := bufPinEnv(dir, l, buftag)
+		apiRef := buftag
+		if l == "go" && apiRef != "" {
+			fmt.Println("==> Go aliases use the authzed-go version pinned in the proto module")
+			apiRef = ""
+		}
+		env, cleanup, err := bufPinEnv(dir, l, apiRef)
 		if err != nil {
 			// A bad pin is bad for every language, so this is recorded
 			// separately from an ordinary generation failure and hard-aborts the

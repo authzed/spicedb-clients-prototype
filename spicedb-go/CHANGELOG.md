@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Go prototype temporarily aliases the pinned authzed-go protobuf bindings
+  so both clients can share a process. This pin requires Go 1.27.4.
+
 - Tests: the timing tests against a real server (page deadlines, the shared paged-read and delete-all deadline, `CheckIter`'s timeout start) connect the client before starting a clock or a short deadline, so an allowance never has to cover connection setup on a busy machine; the shared-deadline and `CheckIter` allowances are wider.
 - `consistency.Strategy` has a readable string form (`Full`, `MinLatency`, `AtLeast(<token>)`, `Snapshot(<token>)`) and a JSON form (`{"strategy":"atLeast","token":"<token>"}`; no token for `full` and `minLatency`). It used to print as `{3 {<token>}}` and serialize as `{}`. `consistency.ZedToken` now serializes as its exact string (`MarshalText` and `UnmarshalText`) instead of `{}`, so results carrying a revision serialize it too.
 - A plaintext bare host without a port (`NewPlaintext("localhost", ...)`) fails with one example, built from the host: `a plaintext endpoint needs an explicit port, e.g. localhost:50051; expected host:port, http://host:port (plaintext), ...`. The message used to repeat the example (`...e.g. localhost:50051; expected host:port (e.g. localhost:50051), ...`), and an IP host was shown `localhost` as its example.

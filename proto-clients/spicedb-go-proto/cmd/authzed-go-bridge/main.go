@@ -11,9 +11,12 @@
 //
 // For each bridged package it deletes the generated *.pb.go, *.pb.validate.go
 // and *.pb.gw.go files and the hand-written validation file (all of which now
-// live here) and writes zz_generated.bridge.go, which declares a type alias,
+// live in the canonical binding) and writes zz_generated.bridge.go, which declares a type alias,
 // constant, variable or forwarding function for every exported identifier.
 // Other files, such as zz_generated.version.go, are left alone.
+//
+// Until the prototype is released, run this command from the proto client
+// module with -legacy-canonical to alias the pinned authzed-go bindings.
 package main
 
 import (
@@ -31,6 +34,8 @@ import (
 	"strings"
 )
 
+const legacyPrefix = "github.com/authzed/authzed-go/proto/"
+
 const canonicalPrefix = "github.com/authzed/spicedb-clients/proto-clients/spicedb-go-proto/gen/"
 
 // bridged lists the authzed-go packages to bridge, relative to proto/ in
@@ -39,11 +44,16 @@ var bridged = []string{"authzed/api/v1", "authzed/api/materialize/v0"}
 
 func main() {
 	root := flag.String("root", ".", "authzed-go repository root")
+	legacyCanonical := flag.Bool("legacy-canonical", false, "generate prototype aliases of authzed-go")
 	flag.Parse()
 
+	prefix, output := canonicalPrefix, "proto"
+	if *legacyCanonical {
+		prefix, output = legacyPrefix, "gen"
+	}
 	for _, rel := range bridged {
-		dir := filepath.Join(*root, "proto", filepath.FromSlash(rel))
-		src, err := Generate(canonicalPrefix + rel)
+		dir := filepath.Join(*root, output, filepath.FromSlash(rel))
+		src, err := Generate(prefix + rel)
 		if err != nil {
 			log.Fatalf("%s: %v", rel, err)
 		}
